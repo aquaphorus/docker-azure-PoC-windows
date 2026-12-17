@@ -20,3 +20,19 @@ steps:
 
 - script: docker build -t docker-azure-poc .
   displayName: Build Docker image
+
+- script: |
+    docker run -d --name api -p 8080:8080 docker-azure-poc
+    curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/health \
+      || { docker logs api; exit 1; }
+  displayName: Smoke test container
+
+# Report only: findings never fail the build. Pinned by digest so the scanner can't change unnoticed.
+- script: |
+    set -e
+    docker save docker-azure-poc -o "$(Agent.TempDirectory)/image.tar"
+    docker run --rm -v "$(Agent.TempDirectory):/scan:ro" \
+      ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+      image --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --no-progress
+  displayName: Scan image for vulnerabilities (report only)
+  continueOnError: true
