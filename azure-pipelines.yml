@@ -1,3 +1,6 @@
+# 12/17/2028 CB
+# Added basic smoke testing and security vulnerability scan to the pipeline.
+
 trigger:
 - main
 
@@ -21,6 +24,7 @@ steps:
 - script: docker build -t docker-azure-poc .
   displayName: Build Docker image
 
+#Smoke test
 - script: |
     docker run -d --name api -p 8080:8080 docker-azure-poc
     curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/health \
@@ -28,6 +32,7 @@ steps:
   displayName: Smoke test container
 
 # Report only: findings never fail the build. Pinned by digest so the scanner can't change unnoticed.
+# Security scan
 - script: |
     set -e
     docker save docker-azure-poc -o "$(Agent.TempDirectory)/image.tar"
