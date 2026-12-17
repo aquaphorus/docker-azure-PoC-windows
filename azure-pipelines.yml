@@ -1,8 +1,3 @@
-# Starter pipeline
-# Start with a minimal pipeline that you can customize to build and deploy your code.
-# Add steps that build, run tests, deploy, and more:
-# https://aka.ms/yaml
-
 trigger:
 - main
 
@@ -10,10 +5,34 @@ pool:
   vmImage: ubuntu-latest
 
 steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
+- task: UseDotNet@2
+  displayName: Install .NET 10
+  inputs:
+    packageType: sdk
+    version: 10.0.x
+
+- task: DotNetCoreCLI@2
+  displayName: Build and test
+  inputs:
+    command: test
+    projects: DockerAzurePoC.slnx
+    arguments: --configuration Release
+
+- script: docker build -t docker-azure-poc .
+  displayName: Build Docker image
 
 - script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
+    docker run -d --name api -p 8080:8080 docker-azure-poc
+    curl --fail --silent --show-error --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/health \
+      || { docker logs api; exit 1; }
+  displayName: Smoke test container
+
+# Report only: findings never fail the build. Pinned by digest so the scanner can't change unnoticed.
+- script: |
+    set -e
+    docker save docker-azure-poc -o "$(Agent.TempDirectory)/image.tar"
+    docker run --rm -v "$(Agent.TempDirectory):/scan:ro" \
+      ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+      image --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --no-progress
+  displayName: Scan image for vulnerabilities (report only)
+  continueOnError: true
