@@ -51,6 +51,6 @@ dotnet test
 | Publish code coverage | Publishes the coverage report to the run's **Code Coverage** tab. Runs even if tests fail. |
 | Build Docker image | Builds the Docker image. |
 | Smoke test container | Starts the image as a container and checks that `/health` responds. |
-| Scan image for vulnerabilities | Scans the image with Trivy and **fails the build** on any HIGH or CRITICAL vulnerability. `--ignore-unfixed` skips vulnerabilities that have no fix available yet, since nothing can be done about them until one is released. |
+| Scan image for vulnerabilities | Scans the image with Trivy and **fails the build** on any HIGH or CRITICAL vulnerability. `--ignore-unfixed` skips vulnerabilities that have no fix available yet. |
 | Log into GHCR | Logs into GHCR. Runs only on 'main'. |
 | Push image to GHCR | Pushes the image to GHCR, tagged with the commit SHA and 'latest'. Runs only on 'main'. |
