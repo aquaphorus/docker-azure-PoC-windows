@@ -1,5 +1,5 @@
 # 12/17/2026 CB
-# Added basic smoke testing and security vulnerability scan to the pipeline.
+# Builds and tests the API, smoke tests and scans the Docker image, and pushes it to GHCR from main.
 
 trigger:
 - main
