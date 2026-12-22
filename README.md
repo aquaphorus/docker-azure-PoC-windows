@@ -3,8 +3,8 @@
 [![Build Status](https://dev.azure.com/aquaphorus/CICD%20project/_apis/build/status%2Faquaphorus.docker-azure-PoC-windows?branchName=main)](https://dev.azure.com/aquaphorus/CICD%20project/_build/latest?definitionId=1&branchName=main)
 
 Test app built and deployed locally with a docker VM. An Azure pipeline runs the unit tests, smoke tests and
-security scans the Docker image, and publishes the test results and code coverage. Builds of `main` also
-push the image to GitHub Container Registry (GHCR).
+security scans the Docker image, and publishes the test results and code coverage. Builds of 'main' also
+push the image to GitHub Container Registry (GHCR). To see a pipeline summary, see 'Pipeline steps' section
 
 ## Endpoints
 
@@ -52,5 +52,5 @@ dotnet test
 | Build Docker image | Builds the Docker image. |
 | Smoke test container | Starts the image as a container and checks that `/health` responds. |
 | Scan image for vulnerabilities | Scans the image with Trivy and **fails the build** on any HIGH or CRITICAL vulnerability. `--ignore-unfixed` skips vulnerabilities that have no fix available yet, since nothing can be done about them until one is released. |
-| Log in to GHCR | Logs in to GHCR. Runs only on `main`. |
-| Push image to GHCR | Pushes the image to GHCR, tagged with the commit SHA and `latest`. Runs only on `main`. |
+| Log into GHCR | Logs into GHCR. Runs only on 'main'. |
+| Push image to GHCR | Pushes the image to GHCR, tagged with the commit SHA and 'latest'. Runs only on 'main'. |

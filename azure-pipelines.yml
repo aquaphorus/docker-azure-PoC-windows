@@ -64,7 +64,7 @@ steps:
 # Needs a Docker Registry service connection named "ghcr" (registry https://ghcr.io,
 # a GitHub username, and a personal access token with the write:packages scope).
 - task: Docker@2
-  displayName: Log in to GHCR
+  displayName: Log into GHCR
   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
   inputs:
     command: login
