@@ -2,18 +2,55 @@
 
 [![Build Status](https://dev.azure.com/aquaphorus/CICD%20project/_apis/build/status%2Faquaphorus.docker-azure-PoC-windows?branchName=main)](https://dev.azure.com/aquaphorus/CICD%20project/_build/latest?definitionId=1&branchName=main)
 
-Test app built and deployed locally with a docker VM, passes unit tests on Azure pipeline including a
-security scan. Results and code coverage are published on Azure and also publishes to GHCR when run on main.
+Test app built and deployed locally with a docker VM. An Azure pipeline runs the unit tests, smoke tests and
+security scans the Docker image, and publishes the test results and code coverage. Builds of `main` also
+push the image to GitHub Container Registry (GHCR).
 
-## Pipeline steps: 
+## Endpoints
+
+- `GET /health` returns 200 when the API is running
+- `GET /hello/{name}` returns `{"message":"Hello, {name}!"}`
+
+## Run
+
+From GHCR, at http://localhost:8080:
+
+```
+docker pull ghcr.io/aquaphorus/docker-azure-poc-windows:latest
+docker run --rm -p 8080:8080 ghcr.io/aquaphorus/docker-azure-poc-windows:latest
+```
+
+If the package is private, log in first with `docker login ghcr.io`, using a GitHub personal access token
+with the `read:packages` scope as the password.
+
+Built locally with Docker, at http://localhost:8080:
+
+```
+docker build -t docker-azure-poc .
+docker run --rm -p 8080:8080 docker-azure-poc
+```
+
+With the .NET 10 SDK, at http://localhost:5182:
+
+```
+dotnet run --project src/Api
+```
+
+## Test
+
+```
+dotnet test
+```
+
+## Pipeline steps
+
 | Step | What it does |
 | --- | --- |
-| Install .net 10 | Installs .net 10 |
-| Build and test | Runs the unit tests and collects the code coverage results. Test results are published to the 'Test' tab. |
-| Publish Code Coverage | Publishes to the 'Code Coverage' tab. |
-| Build docker image | Builds the docker image |
-| Smoke test container | Builds the smoke test container in docker |
-| Scan the docker image for vulnerabilities | Scans the image for vulnerabilities with Trivy with high/critical severity,
---ignore-unfixed is used to ignore known vulnerabilities from the base .net image that can't be fixed. |
-| Log in to GCHR | Logs into GCHR, skips if not on 'main' branch. |
-| Push image to GCHR | Publishes image in GCHR. Is tagged with the commit SHA. |
+| Install .NET 10 | Installs the .NET 10 SDK. |
+| Build and test | Builds the solution, runs the unit tests and collects code coverage. Test results are published to the run's **Tests** tab as "Unit tests". |
+| Publish code coverage | Publishes the coverage report to the run's **Code Coverage** tab. Runs even if tests fail. |
+| Build Docker image | Builds the Docker image. |
+| Smoke test container | Starts the image as a container and checks that `/health` responds. |
+| Scan image for vulnerabilities | Scans the image with Trivy and **fails the build** on any HIGH or CRITICAL vulnerability. `--ignore-unfixed` skips vulnerabilities that have no fix available yet, since nothing can be done about them until one is released. |
+| Log in to GHCR | Logs in to GHCR. Runs only on `main`. |
+| Push image to GHCR | Pushes the image to GHCR, tagged with the commit SHA and `latest`. Runs only on `main`. |
