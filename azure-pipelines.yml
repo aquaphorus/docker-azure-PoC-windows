@@ -9,7 +9,7 @@ pool:
 
 variables:
   # GHCR image names must be lowercase.
-  ghcrImage: ghcr.io/aquaphorus/docker-azure-poc-windows
+  ghcrImage: ghcr.io/aquaphorus/docker-azure-pipeline-demo
 
 steps:
 - task: UseDotNet@2
