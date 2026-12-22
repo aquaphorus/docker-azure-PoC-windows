@@ -1,4 +1,4 @@
-# 12/17/2028 CB
+# 12/17/2026 CB
 # Added basic smoke testing and security vulnerability scan to the pipeline.
 
 trigger:
@@ -14,12 +14,23 @@ steps:
     packageType: sdk
     version: 10.0.x
 
+# Test results (.trx) go to $(Agent.TempDirectory) and are published to the run's Tests tab.
+# Coverage comes from coverlet.collector in the test project, as Cobertura XML.
 - task: DotNetCoreCLI@2
   displayName: Build and test
   inputs:
     command: test
     projects: DockerAzurePoC.slnx
-    arguments: --configuration Release
+    arguments: --configuration Release --collect "XPlat Code Coverage"
+    publishTestResults: true
+    testRunTitle: Unit tests
+
+- task: PublishCodeCoverageResults@2
+  displayName: Publish code coverage
+  condition: succeededOrFailed()
+  inputs:
+    summaryFileLocation: $(Agent.TempDirectory)/**/coverage.cobertura.xml
+    failIfCoverageEmpty: true
 
 - script: docker build -t docker-azure-poc .
   displayName: Build Docker image
