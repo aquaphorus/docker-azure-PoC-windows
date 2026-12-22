@@ -1,6 +1,6 @@
-# docker-azure-pipeline-demo
+# Docker Azure Pipelines Demo
 
-[![Build Status](https://dev.azure.com/aquaphorus/CICD%20project/_apis/build/status%2Faquaphorus.docker-azure-PoC-windows?branchName=main)](https://dev.azure.com/aquaphorus/CICD%20project/_build/latest?definitionId=1&branchName=main)
+[![Build Status](https://dev.azure.com/aquaphorus/CICD%20project/_apis/build/status%2Fdocker-azure-pipeline-demo?repoName=aquaphorus%2Fdocker-azure-pipeline-demo&branchName=refs%2Fpull%2F4%2Fmerge)](https://dev.azure.com/aquaphorus/CICD%20project/_build/latest?definitionId=1&repoName=aquaphorus%2Fdocker-azure-pipeline-demo&branchName=refs%2Fpull%2F4%2Fmerge)
 
 Test app built and deployed locally with a docker VM. An Azure pipeline runs the unit tests, smoke tests and
 security scans the Docker image, and publishes the test results and code coverage. Builds of 'main' also
