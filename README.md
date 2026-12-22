@@ -1,4 +1,4 @@
-# docker-azure-PoC-windows
+# docker-azure-pipeline-demo
 
 [![Build Status](https://dev.azure.com/aquaphorus/CICD%20project/_apis/build/status%2Faquaphorus.docker-azure-PoC-windows?branchName=main)](https://dev.azure.com/aquaphorus/CICD%20project/_build/latest?definitionId=1&branchName=main)
 
@@ -16,8 +16,8 @@ push the image to GitHub Container Registry (GHCR). To see a pipeline summary, s
 From GHCR, at http://localhost:8080:
 
 ```
-docker pull ghcr.io/aquaphorus/docker-azure-poc-windows:latest
-docker run --rm -p 8080:8080 ghcr.io/aquaphorus/docker-azure-poc-windows:latest
+docker pull ghcr.io/aquaphorus/docker-azure-pipeline-demo:latest
+docker run --rm -p 8080:8080 ghcr.io/aquaphorus/docker-azure-pipeline-demo:latest
 ```
 
 If the package is private, log in first with `docker login ghcr.io`, using a GitHub personal access token
