@@ -1,4 +1,4 @@
-# 12/17/2028 CB
+# 12/17/2026 CB
 # Added basic smoke testing and security vulnerability scan to the pipeline.
 
 trigger:
@@ -7,6 +7,10 @@ trigger:
 pool:
   vmImage: ubuntu-latest
 
+variables:
+  # GHCR image names must be lowercase.
+  ghcrImage: ghcr.io/aquaphorus/docker-azure-poc-windows
+
 steps:
 - task: UseDotNet@2
   displayName: Install .NET 10
@@ -14,12 +18,23 @@ steps:
     packageType: sdk
     version: 10.0.x
 
+# Test results (.trx) go to $(Agent.TempDirectory) and are published to the run's Tests tab.
+# Coverage comes from coverlet.collector in the test project, as Cobertura XML.
 - task: DotNetCoreCLI@2
   displayName: Build and test
   inputs:
     command: test
     projects: DockerAzurePoC.slnx
-    arguments: --configuration Release
+    arguments: --configuration Release --collect "XPlat Code Coverage"
+    publishTestResults: true
+    testRunTitle: Unit tests
+
+- task: PublishCodeCoverageResults@2
+  displayName: Publish code coverage
+  condition: succeededOrFailed()
+  inputs:
+    summaryFileLocation: $(Agent.TempDirectory)/**/coverage.cobertura.xml
+    failIfCoverageEmpty: true
 
 - script: docker build -t docker-azure-poc .
   displayName: Build Docker image
@@ -31,13 +46,36 @@ steps:
       || { docker logs api; exit 1; }
   displayName: Smoke test container
 
-# Report only: findings never fail the build. Pinned by digest so the scanner can't change unnoticed.
-# Security scan
+# Security scan: fails the build on HIGH or CRITICAL vulnerabilities that have a fix available.
+# --ignore-unfixed skips vulnerabilities with no fixed version yet (often in the base image):
+# (Avoids people ignoring the scanner's warnings)
+# Pinned by digest so the scanner can't change unnoticed.
 - script: |
     set -e
     docker save docker-azure-poc -o "$(Agent.TempDirectory)/image.tar"
     docker run --rm -v "$(Agent.TempDirectory):/scan:ro" \
       ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
-      image --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --no-progress
-  displayName: Scan image for vulnerabilities (report only)
-  continueOnError: true
+      image --input /scan/image.tar --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+      --exit-code 1 --no-progress
+  displayName: Scan image for vulnerabilities
+
+# Publish to GHCR only from main, once the image has passed the smoke test and scan.
+# Builds of other branches and pull requests stop here.
+# Needs a Docker Registry service connection named "ghcr" (registry https://ghcr.io,
+# a GitHub username, and a personal access token with the write:packages scope).
+- task: Docker@2
+  displayName: Log in to GHCR
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  inputs:
+    command: login
+    containerRegistry: ghcr
+
+# Tagged with the commit SHA, to trace an image to its source, and latest.
+- script: |
+    set -e
+    docker tag docker-azure-poc "$(ghcrImage):$(Build.SourceVersion)"
+    docker tag docker-azure-poc "$(ghcrImage):latest"
+    docker push "$(ghcrImage):$(Build.SourceVersion)"
+    docker push "$(ghcrImage):latest"
+  displayName: Push image to GHCR
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))

@@ -6,6 +6,8 @@ COPY src/Api/ src/Api/
 RUN dotnet publish src/Api/Api.csproj -c Release --no-restore -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# Links the GHCR package to this repository.
+LABEL org.opencontainers.image.source=https://github.com/aquaphorus/docker-azure-PoC-windows
 WORKDIR /app
 COPY --from=build /app .
 USER $APP_UID
